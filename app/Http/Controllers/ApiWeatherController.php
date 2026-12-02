@@ -2,21 +2,27 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Http;
 
-
-
-class DashboardController extends Controller
+class ApiWeatherController extends Controller
 {
-    //
-    public function __invoke(Request $request)
+    public function __invoke(Request $request): JsonResponse
     {
-        // call the API to get the weather data based on the place with the link 
-        $response = ("https://api.openweathermap.org/data/2.5/weather?lat={lat}&lon={lon}&appid={API key}");
-        $weatherData = json_decode($response, true);
+        $validated = $request->validate([
+            'latitude' => ['required', 'numeric', 'between:-90,90'],
+            'longitude' => ['required', 'numeric', 'between:-180,180'],
+        ]);
 
-        $lon = $request->get('longitude');
-        $lat = $request->get('latitude');
+        $response = Http::get('https://api.openweathermap.org/data/2.5/weather', [
+            'lat' => $validated['latitude'],
+            'lon' => $validated['longitude'],
+            'units' => 'metric',
+            'lang' => 'fr',
+            'appid' => config('services.openweather.key'),
+        ]);
 
-
+        return response()->json($response->json(), $response->status());
+    }
 }

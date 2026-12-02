@@ -2,56 +2,28 @@
 
 namespace App\Http\Controllers;
 
-
-use Illuminate\Http\Request;
-use App\Traits\CreateUserPlace;
 use App\Http\Requests\GeocodeRequest;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Http;
 
 class GeocodeController extends Controller
 {
-    use CreateUserPlace; 
+    public function __invoke(GeocodeRequest $request): RedirectResponse
+    {
+        $locations = Http::get('https://api.openweathermap.org/geo/1.0/direct', [
+            'q' => $request->validated('place'),
+            'limit' => 1,
+            'appid' => config('services.openweather.key'),
+        ])->json();
 
-    public function __invoke(Request $request)
-    {
-        return $request->get('place');
-    }
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
-    {
-        //
-    }
+        if (empty($locations[0])) {
+            return back()->withErrors(['place' => 'Ville introuvable.'])->withInput();
+        }
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
-    {
-        //
-    }
-
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
-    {
-        //
+        return redirect()->route('dashboard', [
+            'latitude' => $locations[0]['lat'],
+            'longitude' => $locations[0]['lon'],
+            'city' => $locations[0]['name'],
+        ]);
     }
 }
