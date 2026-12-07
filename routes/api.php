@@ -9,6 +9,6 @@ Route::get('/user', function (Request $request) {
 })->middleware('auth:sanctum');
 
 Route::middleware(['auth:sanctum'])->prefix('v1')->group(function () {
-    Route::get('weather', ApiWeatherController::class)->name('api.weather');
+    Route::get('weather', ApiWeatherController::class)->name('api.weather'); // route for retrieving weather data based on the latitude and longitude provided in the request
 });
 

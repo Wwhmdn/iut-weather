@@ -10,7 +10,7 @@
             <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
                 <div class="p-6 text-gray-900">
                     <form method="POST" action="{{ route('geocode') }}" class="flex items-center gap-3">
-                        @csrf
+                        @csrf <!-- this form allows users to input a city name and submit it to the GeocodeController for processing -->
                         <input
                             type="text"
                             name="place"
@@ -25,9 +25,9 @@
 
                     <x-input-error :messages="$errors->get('place')" class="mt-2" />
 
-                    @if ($weatherData && isset($weatherData['main']))
+                    @if ($weatherData && isset($weatherData['main'])) <!-- if weather data is available and contains the 'main' key, display the weather information -->
                         <div class="mt-6 p-4 border rounded-lg bg-gray-50">
-                            <h3 class="text-lg font-semibold">Météo à {{ $weatherData['name'] }}</h3>
+                            <h3 class="text-lg font-semibold">Météo à {{ $city ?? $weatherData['name'] }}</h3> <!-- display the city name from the query parameter or from the weather data if not available and '??' means 'or' -->
                             <p class="mt-1">Température : {{ $weatherData['main']['temp'] }} °C</p>
                             <p>Conditions : {{ ucfirst($weatherData['weather'][0]['description']) }}</p>
                         </div>
